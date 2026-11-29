@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="mr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DCC तक्रार रिपोर्ट</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1c1f24;--mu:#666d78;--bd:#dfe3e8;--pr:#e8590c;--ok:#17803d;--okb:#e0f4e8;--bad:#c62828;--badb:#fde7e7;--wn:#a15c00;--wnb:#fff1d6;--hd:#eef1f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--card:#1d2026;--tx:#e8eaed;--mu:#9aa1ab;--bd:#323741;--pr:#ff8a4c;--ok:#5fd488;--okb:#173625;--bad:#ff8a80;--badb:#3d1f1f;--wn:#ffc062;--wnb:#3b2d12;--hd:#262a32}}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,"Noto Sans Devanagari",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:6px 0 12px}h2{font-size:17px;margin:0 0 4px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.drop{border:2px dashed var(--pr);border-radius:12px;text-align:center;padding:22px 12px;cursor:pointer;color:var(--pr);font-weight:600}
+.drop small{display:block;color:var(--mu);font-weight:400;margin-top:4px}
+.files{margin-top:8px;color:var(--mu);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.k{background:var(--hd);border-radius:10px;padding:10px}.k b{font-size:24px;display:block}.k span{color:var(--mu);font-size:13px}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+th{background:var(--hd);position:sticky;top:0}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}th:first-child{background:var(--hd)}
+tr.t td{font-weight:700;background:var(--hd)}
+.g{background:var(--okb);color:var(--ok);font-weight:600}.r{background:var(--badb);color:var(--bad);font-weight:600}
+.note{color:var(--mu);font-size:13px;margin:2px 0 8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.tabs button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:8px 14px;font:inherit;white-space:nowrap;cursor:pointer}
+.tabs button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.sec{display:none}.sec.on{display:block}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-weight:600;font-size:12px}
+.RS{background:var(--okb);color:var(--ok)}.RT{background:var(--badb);color:var(--bad)}.WIP{background:var(--wnb);color:var(--wn)}
+#out{display:none}
+header{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#e8590c,#f59f00);color:#fff;padding:12px 14px;border-radius:12px;margin-bottom:12px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;letter-spacing:1px}.logo span{background:#fff;color:#e8590c;border-radius:4px;padding:0 6px;margin-left:5px}
+.btn,header button{background:var(--pr);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}header button{background:#fff;color:#e8590c;padding:6px 10px}
+input[type=text],input[type=password],input[type=tel],textarea{padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;width:100%;margin:4px 0}
+.uc{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px}.dl label{display:inline-block;margin:3px 10px 3px 0;font-size:13px}.err{color:var(--bad);margin-top:6px}
+</style></head><body><main>
+<header><div class="logo">DISH<span>TV</span></div><div>सर्व्हिस डॅशबोर्ड</div><div id="hd2" style="display:none;margin-left:auto;gap:8px;align-items:center"><span id="who"></span> <button onclick="logout()">बाहेर पडा</button></div></header>
+<div class="card" id="lg" style="max-width:380px;margin:24px auto"><h2>🔐 लॉगिन</h2>
+<input type="text" id="lu" placeholder="युजरनेम" autocomplete="username"><input type="password" id="lp" placeholder="पासवर्ड" autocomplete="current-password">
+<button class="btn" onclick="login()" style="width:100%;margin-top:6px">लॉगिन</button><div class="err" id="le"></div>
+<details style="margin-top:10px"><summary class="note">ASM साठी: अ‍ॅडमिनकडून मिळालेला सेटअप कोड टाका</summary><textarea id="lcd" rows="3" placeholder="सेटअप कोड"></textarea><button class="btn" onclick="impC()">कोड आयात करा</button></details></div>
+<div id="app" style="display:none">
+<div class="card">
+ <label class="drop" id="dz"><input id="f" type="file" accept=".xlsx,.xls,.csv" multiple hidden>
+ 📁 Excel फाईल(ल्स) येथे निवडा / ड्रॅग करा
+ <small>Resolved (Calls Received) आणि Pending फाईल दोन्ही एकत्र निवडू शकता</small></label>
+ <div class="files" id="fl"></div>
+</div>
+<div id="out">
+<div class="card"><div id="al"></div><div class="kpis" id="kp"></div>
+<div class="note" style="margin-top:10px"><span class="pill RS">RS</span> तक्रार बंद (Closed) &nbsp; <span class="pill RT">RT</span> तक्रार रद्द (Cancel) &nbsp; <span class="pill WIP">WIP</span> काम सुरू / प्रलंबित</div></div>
+<div class="tabs" id="tb"></div>
+<section class="sec card" id="s0"><h2>1. DCC नुसार रिपोर्ट (TAT)</h2><div class="note">24 तास TAT लक्ष्य: <b id="tg">90%</b> — हिरवे = लक्ष्य पूर्ण, लाल = लक्ष्य अपूर्ण. TAT % = (वेळेत बंद ÷ एकूण बंद)</div><div class="w" id="t0"></div></section>
+<section class="sec card" id="s1"><h2>2. तक्रारींचा तपशील</h2><div class="note">प्राप्त / बंद (RS) / प्रलंबित (WIP) / रद्द (RT) — DCC नुसार</div><div class="w" id="t1"></div></section>
+<section class="sec card" id="s2"><h2>3. Agony Customer रिपोर्ट</h2><div class="note">Agony Count &gt; 0 असलेल्या तक्रारी — DCC नुसार</div><div class="w" id="t2"></div></section>
+<section class="sec card" id="s3"><h2>4. प्रलंबित तक्रारी — DCC नुसार (24 / 48 तास)</h2><div class="w" id="t3"></div>
+<h2 style="margin-top:16px">24 तासांपेक्षा जास्त प्रलंबित कॉल्स (यादी)</h2><div class="w" id="t4"></div><h2 style="margin-top:16px">WhatsApp रिमाइंडर (ASM ला)</h2><div class="w" id="t13"></div></section>
+<section class="sec card" id="s4"><h2>5. नवीन (Fresh) कॉल — DCC नुसार</h2><div class="note">तारीख: <input type="date" id="nd"> &nbsp;(डिफॉल्ट: आजची; आज कॉल नसतील तर डेटातील शेवटची तारीख)</div><div class="note">प्रत्येक DCC चा ASM WhatsApp नंबर एकदा भरा (या फोनवर सेव्ह राहील). मग बटण दाबल्यावर ग्राहकाचा मोबाईल नंबर असलेला मेसेज WhatsApp मध्ये उघडेल — फक्त Send दाबा.</div><div class="w" id="t5"></div><h2 style="margin-top:16px">नवीन कॉल यादी</h2><div class="w" id="t6"></div></section>
+<section class="sec card" id="s7"><h2>8. चार्ट आणि ट्रेंड</h2><div id="t9"></div></section>
+<section class="sec card" id="s8"><h2>9. टेक्निशियन रिपोर्ट</h2><div class="w" id="t10"></div></section>
+<section class="sec card" id="s9"><h2>10. तक्रार प्रकारानुसार रिपोर्ट</h2><div class="w" id="t11"></div></section>
+<section class="sec card" id="s10"><h2>11. शोध / फिल्टर</h2><input type="text" id="q" placeholder="Ticket / नाव / मोबाईल शोधा"><div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"><select id="qs"><option value="">सर्व स्टेटस</option><option>RS</option><option>WIP</option><option>RT</option></select><select id="qd"></select><label><input type="checkbox" id="qa"> फक्त Agony</label></div><div class="w" id="t12"></div></section>
+<section class="sec card" id="s5"><h2>6. ASM (Area Service Manager) नुसार रिपोर्ट</h2><div class="note">ASM ला दिलेल्या DCC चे एकत्रित आकडे</div><div class="w" id="t7"></div></section>
+<section class="sec card" id="s6"><h2>7. ASM व्यवस्थापन (फक्त Admin)</h2><div class="note">ASM जोडा, त्याला DCC द्या. Excel अपलोड केल्यावर DCC यादी दिसते.</div>
+<div class="uc"><input type="text" id="an" placeholder="ASM नाव"><input type="text" id="au" placeholder="युजरनेम"><input type="text" id="ap" placeholder="पासवर्ड"><input type="tel" id="aw" placeholder="WhatsApp नंबर"><button class="btn" onclick="addU()">➕ ASM जोडा</button></div>
+<div id="t8"></div>
+<div class="uc"><b>सेटअप कोड (ASM ला पाठवा)</b><textarea id="cd" rows="3" readonly></textarea><button class="btn" onclick="expC()">कोड तयार करा</button></div>
+<div class="uc"><b>Admin पासवर्ड बदला</b><input type="password" id="npw" placeholder="नवीन पासवर्ड"><button class="btn" onclick="setPw()">बदला</button></div></section>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);let recs=[],names=[],NG=[],NEWL=[],asm={},ALL=[],PG=[],CUR=0;const TGT=90;try{asm=JSON.parse(localStorage.getItem('asmnum')||'{}')}catch(e){}
+const ds=d=>d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';
+function sendWA(d,txt){let n=String(waNum(d)).replace(/\D/g,'');if(n.length===10)n='91'+n;if(!n){alert('आधी या DCC चा ASM WhatsApp नंबर भरा');return}window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank')}
+function wa(i){const [n,l]=NG[i];sendWA(n,`🆕 नवीन कॉल — ${n}\n`+l.map((r,k)=>`${k+1}. Ticket ${r.t} | ${r.sub} | 📞 ${r.ph||r.rmn} | ${r.cat}`).join('\n'))}
+function wa1(j){const r=NEWL[j];sendWA(r.dcc,`🆕 नवीन कॉल — ${r.dcc}\nTicket ${r.t}\nग्राहक: ${r.sub}\n📞 ${r.ph||r.rmn}\n${r.cat}`)}
+const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function pd(v){if(v instanceof Date)return v;if(typeof v!=='string')return null;
+ const m=v.trim().match(/^(\d{1,2})-(\w{3})-(\d{4})\s+(\d{1,2}):(\d{2})\s*(AM|PM)?/i);if(!m)return null;
+ let h=+m[4];if(m[6]){const p=m[6].toUpperCase();if(p==='PM'&&h<12)h+=12;if(p==='AM'&&h===12)h=0}
+ return new Date(+m[3],MON[m[2].toLowerCase()],+m[1],h,+m[5])}
+function cls(s){s=String(s||'').trim().toUpperCase();return s==='RS'?'RS':s==='RT'?'RT':'WIP'}
+function parse(wb,fn){const ws=wb.Sheets[wb.SheetNames[0]];const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',cellDates:true});
+ let hi=rows.findIndex(r=>r.some(c=>String(c).trim()==='Ticket No'));if(hi<0)return 0;
+ const H=rows[hi].map(h=>String(h).trim());
+ const raw=XLSX.utils.sheet_to_json(ws,{range:hi,defval:'',cellDates:true,raw:true});
+ const g=(o,k)=>{const key=Object.keys(o).find(x=>x.trim()===k);return key?o[key]:''};
+ const pend=H.includes('Complaint Status');let n=0;
+ raw.forEach(o=>{const t=g(o,'Ticket No');if(!t||isNaN(+t))return;
+  const cd=pd(g(o,'Complaint Date')),rd=pd(g(o,'Resolved Date'));
+  const st=cls(pend?g(o,'Complaint Status'):g(o,'Status'));
+  let age=null;
+  if(st==='WIP'){const p=parseFloat(g(o,'Pending Clock Hrs.'));age=!isNaN(p)?p:(cd?(Date.now()-cd)/36e5:null)}
+  const ct=(cd&&rd&&st==='RS')?(rd-cd)/36e5:null;
+  recs.push({t:String(t),dcc:String(g(o,'DCC')||g(o,'DCC Name')||'—').trim(),st,age,ct,ag:+g(o,'Agony Count')||0,
+   cat:g(o,'Call Category')||g(o,'Complaint Category'),sub:g(o,'Subscriber Name'),cd:cd,tech:g(o,'Technician Name'),ph:g(o,'Call Phone'),rmn:g(o,'RMN'),ase:g(o,'ASE')});n++});
+ return n}
+$('f').onchange=async e=>{recs=[];names=[];
+ for(const f of e.target.files){const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});const n=parse(wb,f.name);names.push(`${f.name} — ${n} तक्रारी`)}
+ const seen=new Map();recs.forEach(r=>{const o=seen.get(r.t);if(!o||(o.st==='WIP'&&r.st!=='WIP'))seen.set(r.t,r)});ALL=[...seen.values()];saveD();
+ $('fl').innerHTML=names.map(x=>'✔ '+x).join('<br>');$('nd').value='';render()};
+$('nd').onchange=()=>render();
+$('t5').oninput=e=>{const i=e.target.dataset.d;if(i===undefined)return;asm[NG[i][0]]=e.target.value;try{localStorage.setItem('asmnum',JSON.stringify(asm))}catch(x){}};
+const pc=(a,b)=>b?Math.round(a/b*1000)/10:null;
+function by(list){const m={};list.forEach(r=>(m[r.dcc]=m[r.dcc]||[]).push(r));return Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0]))}
+function tbl(head,rows,tot){return `<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td${c&&c.c?` class="${c.c}"`:''}>${c&&c.v!==undefined?c.v:c}</td>`).join('')}</tr>`).join('')}${tot?`<tr class="t">${tot.map(c=>`<td${c&&c.c?` class="${c.c}"`:''}>${c&&c.v!==undefined?c.v:c}</td>`).join('')}</tr>`:''}</table>`}
+const P=v=>v===null?{v:'—'}:{v:v+'%',c:v>=TGT?'g':'r'};
+function render(){recs=!me?[]:me.admin?ALL:ALL.filter(r=>me.dccs.includes(r.dcc));if(!recs.length){$('out').style.display='none';return}$('out').style.display='block';
+ const C=x=>recs.filter(r=>r.st===x),cl=C('RS'),pe=C('WIP'),ca=C('RT');
+ $('kp').innerHTML=[['एकूण प्राप्त',recs.length],['बंद (RS)',cl.length],['प्रलंबित (WIP)',pe.length],['रद्द (RT)',ca.length],['24 तास TAT',(pc(cl.filter(r=>r.ct<=24).length,cl.length)??'—')+'%'],['Agony प्रलंबित',pe.filter(r=>r.ag>0).length]].map(([a,b])=>`<div class="k"><b>${b}</b><span>${a}</span></div>`).join('');
+ const g=by(recs);
+ const s=l=>({cl:l.filter(r=>r.st==='RS'),pe:l.filter(r=>r.st==='WIP'),ca:l.filter(r=>r.st==='RT')});
+ const row0=(n,l)=>{const x=s(l),a=x.cl.filter(r=>r.ct<=24).length,b=x.cl.filter(r=>r.ct<=48).length;
+  return [n,x.cl.length,a,P(pc(a,x.cl.length)),b,P(pc(b,x.cl.length)).v?{v:pc(b,x.cl.length)+'%'}:'—',x.pe.filter(r=>r.age>24).length,x.pe.filter(r=>r.age>48).length]};
+ $('t0').innerHTML=tbl(['DCC','बंद','24 तासांत बंद','24h TAT % (लक्ष्य '+TGT+'%)','48 तासांत बंद','48h TAT %','प्रलंबित >24h','प्रलंबित >48h'],g.map(([n,l])=>row0(n,l)),row0('एकूण',recs));
+ const row1=(n,l)=>{const x=s(l);return [n,l.length,x.cl.length,x.pe.length,x.ca.length]};
+ $('t1').innerHTML=tbl(['DCC','एकूण प्राप्त','बंद (RS)','प्रलंबित (WIP)','रद्द (RT)'],g.map(([n,l])=>row1(n,l)),row1('एकूण',recs));
+ const ag=recs.filter(r=>r.ag>0),row2=(n,l)=>{const x=s(l);return [n,l.length,x.cl.length,x.pe.length,x.pe.filter(r=>r.age>24).length]};
+ $('t2').innerHTML=ag.length?tbl(['DCC','एकूण Agony','बंद','प्रलंबित','प्रलंबित >24h'],by(ag).map(([n,l])=>row2(n,l)),row2('एकूण',ag)):'<div class="note">Agony तक्रारी नाहीत (सर्व Agony Count = 0).</div>';
+ const row3=(n,l)=>{const p=l.filter(r=>r.st==='WIP');return [n,p.length,p.filter(r=>r.age>24).length,p.filter(r=>r.age>48).length]};
+ $('t3').innerHTML=tbl(['DCC','एकूण प्रलंबित','24 तासांपेक्षा जास्त','48 तासांपेक्षा जास्त'],g.map(([n,l])=>row3(n,l)),row3('एकूण',recs));
+ const old=pe.filter(r=>r.age>24).sort((a,b)=>b.age-a.age);
+ $('t4').innerHTML=old.length?tbl(['DCC','Ticket','ग्राहक','तक्रार प्रकार','Agony','तास'],old.map(r=>[r.dcc,r.t,r.sub,r.cat,r.ag,Math.round(r.age*10)/10])):'<div class="note">24 तासांपेक्षा जास्त प्रलंबित कॉल नाहीत.</div>';
+ const dv=$('nd');if(!dv.value){const t=ds(new Date());dv.value=recs.some(r=>ds(r.cd)===t)?t:ds(new Date(Math.max(...recs.filter(r=>r.cd).map(r=>+r.cd))))}
+ NEWL=recs.filter(r=>ds(r.cd)===dv.value);NG=by(NEWL);
+ $('t5').innerHTML=NG.length?tbl(['DCC','ASE','नवीन कॉल','ASM WhatsApp नंबर','पाठवा'],NG.map(([n,l],i)=>[n,l[0].ase,l.length,{v:`<input class="num" data-d="${i}" inputmode="tel" placeholder="10 अंकी नंबर" value="${waNum(n)}" style="width:140px;padding:5px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx)">`},{v:`<button onclick="wa(${i})" style="padding:5px 10px;border:0;border-radius:6px;background:#25d366;color:#000;font-weight:600">WhatsApp ▶</button>`}]),['एकूण','',NEWL.length,'','']):'<div class="note">या तारखेला नवीन कॉल नाहीत.</div>';
+ $('t6').innerHTML=NEWL.length?tbl(['DCC','Ticket','ग्राहक','ग्राहक मोबाईल','तक्रार प्रकार','स्टेटस',''],NEWL.map((r,j)=>[r.dcc,r.t,r.sub,r.ph||r.rmn,r.cat,{v:`<span class="pill ${r.st}">${r.st}</span>`},{v:`<button onclick="wa1(${j})" style="padding:4px 8px;border:0;border-radius:6px;background:#25d366;color:#000">WhatsApp</button>`}])):'';
+ asmRep();if(me.admin)renderAdmin();
+ extra();decorate();
+ const T=['DCC रिपोर्ट','तपशील','Agony','प्रलंबित','नवीन कॉल','चार्ट / ट्रेंड','टेक्निशियन','तक्रार प्रकार','शोध','ASM रिपोर्ट','ASM व्यवस्थापन'];$('tb').innerHTML=T.slice(0,me.admin?11:10).map((t,i)=>`<button data-i="${i}">${t}</button>`).join('');
+ $('tb').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;CUR=+i;[...$('tb').children].forEach((b,j)=>b.classList.toggle('on',j==i));document.querySelectorAll('.sec').forEach((s,j)=>s.classList.toggle('on',j==i))};
+ ($('tb').children[CUR]||$('tb').children[0]).click()}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let users=[],me=null,DC=[];try{users=JSON.parse(localStorage.getItem('users')||'[]')}catch(e){}
+const saveU=()=>{try{localStorage.setItem('users',JSON.stringify(users))}catch(e){}};
+const admPw=()=>{try{return localStorage.getItem('admpw')||'admin123'}catch(e){return 'admin123'}};
+const waNum=d=>asm[d]||(users.find(u=>u.dccs.includes(d))||{}).wa||'';
+function login(){const u=$('lu').value.trim(),p=$('lp').value;
+ if(u.toLowerCase()==='admin'&&p===admPw())me={n:'Admin',admin:true,dccs:[]};
+ else{const x=users.find(x=>x.u===u&&x.p===p);me=x?{n:x.n,admin:false,dccs:x.dccs}:null}
+ if(!me){$('le').textContent='चुकीचे युजरनेम किंवा पासवर्ड';return}
+ $('le').textContent='';$('lg').style.display='none';$('app').style.display='block';$('who').textContent=(me.admin?'👑 ':'👤 ')+me.n;$('hd2').style.display='flex';loadD();render()}
+function logout(){me=null;ALL=[];recs=[];$('fl').innerHTML='';$('out').style.display='none';$('app').style.display='none';$('lg').style.display='block';$('hd2').style.display='none';$('lp').value=''}
+function asmRep(){const m=users.map(u=>[u.n,u.dccs.length,recs.filter(r=>u.dccs.includes(r.dcc))]);
+ const un=recs.filter(r=>!users.some(u=>u.dccs.includes(r.dcc)));if(un.length&&me.admin)m.push(['(ASM नेमलेले नाही)',new Set(un.map(r=>r.dcc)).size,un]);
+ const row=(n,c,l)=>{const cl=l.filter(r=>r.st==='RS'),pe=l.filter(r=>r.st==='WIP'),a=cl.filter(r=>r.ct<=24).length;return [n,c,l.length,cl.length,P(pc(a,cl.length)),pe.length,pe.filter(r=>r.age>24).length,pe.filter(r=>r.age>48).length,pe.filter(r=>r.ag>0).length]};
+ const vis=me.admin?m:m.filter(x=>x[0]===me.n);
+ $('t7').innerHTML=vis.length?tbl(['ASM','DCC संख्या','एकूण','बंद','24h TAT %','प्रलंबित','>24h','>48h','Agony प्रलंबित'],vis.map(x=>row(x[0],x[1],x[2])),me.admin?row('एकूण',new Set(recs.map(r=>r.dcc)).size,recs):null):'<div class="note">ASM व्यवस्थापन मध्ये ASM व DCC जोडा.</div>'}
+function renderAdmin(){DC=[...new Set(ALL.map(r=>r.dcc))].sort();
+ $('t8').innerHTML=users.length?users.map((u,i)=>`<div class="uc"><b>${esc(u.n)}</b> · ${esc(u.u)} · 📱${esc(u.wa||'—')} <button class="btn" style="padding:3px 9px" onclick="delU(${i})">हटवा</button><div class="dl">${DC.map((d,k)=>`<label><input type="checkbox" ${u.dccs.includes(d)?'checked':''} onchange="tgl(${i},${k})"> ${esc(d)}</label>`).join('')}</div></div>`).join(''):'<div class="note">अजून ASM जोडलेले नाहीत.</div>'}
+function addU(){const n=$('an').value.trim(),u=$('au').value.trim(),p=$('ap').value;if(!n||!u||!p){alert('नाव, युजरनेम, पासवर्ड आवश्यक');return}
+ if(users.some(x=>x.u===u)||u.toLowerCase()==='admin'){alert('हे युजरनेम आधीच आहे');return}
+ users.push({n,u,p,wa:$('aw').value.trim(),dccs:[]});saveU();['an','au','ap','aw'].forEach(i=>$(i).value='');renderAdmin();asmRep()}
+function tgl(i,k){const d=DC[k],a=users[i].dccs;if(a.includes(d))a.splice(a.indexOf(d),1);else{users.forEach(u=>{const j=u.dccs.indexOf(d);if(j>=0)u.dccs.splice(j,1)});a.push(d)}saveU();renderAdmin();asmRep()}
+function delU(i){if(confirm('हा ASM हटवायचा?')){users.splice(i,1);saveU();renderAdmin();asmRep()}}
+function expC(){$('cd').value=btoa(unescape(encodeURIComponent(JSON.stringify(users))))}
+function impC(){try{users=JSON.parse(decodeURIComponent(escape(atob($('lcd').value.trim()))));saveU();$('le').style.color='var(--ok)';$('le').textContent='✔ सेटअप कोड आयात झाला, आता लॉगिन करा'}catch(e){$('le').style.color='';$('le').textContent='कोड चुकीचा आहे'}}
+const XN={t0:'DCC_Report',t1:'Tapshil',t2:'Agony',t3:'Pending_DCC',t4:'Pending_24h',t5:'Nave_Calls_DCC',t6:'Nave_Calls',t7:'ASM_Report',t10:'Technician',t11:'Category',t12:'Search',t13:'Reminder'};
+function decorate(){Object.keys(XN).forEach(id=>{const w=$(id);if(!w||w.dataset.x)return;w.dataset.x=1;w.insertAdjacentHTML('beforebegin',`<button class="btn" style="padding:4px 10px;margin:2px 0 6px;font-size:13px" onclick="xl('${id}','${XN[id]}')">⬇ Excel</button>`)})}
+async function xl(id,nm){const t=$(id).querySelector('table');if(!t){alert('डेटा नाही');return}
+ const wb=XLSX.utils.table_to_book(t,{sheet:'Report'});
+ if(typeof claude==='undefined'){XLSX.writeFile(wb,nm+'_'+ds(new Date())+'.xlsx');return}
+ let dl=null;try{dl=await claude.use('downloads')}catch(e){}
+ if(!dl){alert('येथे डाउनलोड उपलब्ध नाही');return}
+ const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+ try{await dl.save({filename:nm+'_'+ds(new Date())+'.xlsx',data:buf})}catch(e){if(!e||e.code!=='declined')alert('डाउनलोड झाले नाही')}}
+function saveD(){try{localStorage.setItem('dataV1',JSON.stringify({t:Date.now(),n:names,a:ALL.map(r=>({...r,cd:r.cd?+r.cd:null}))}))}catch(e){$('fl').innerHTML+='<br>⚠ डेटा फोनवर जतन झाला नाही (जागा कमी)'}}
+function loadD(){try{const d=JSON.parse(localStorage.getItem('dataV1')||'null');if(d&&!ALL.length){ALL=d.a.map(r=>({...r,cd:r.cd?new Date(r.cd):null}));$('fl').innerHTML='💾 जतन केलेला डेटा ('+new Date(d.t).toLocaleString('en-GB')+')<br>'+(d.n||[]).map(x=>'✔ '+x).join('<br>')}}catch(e){}}
+const bar=(l,v,max,c,tx)=>`<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:120px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l)}</div><div style="flex:1;background:var(--hd);border-radius:6px;height:20px"><div style="width:${max?Math.min(100,v/max*100):0}%;background:${c};height:100%;border-radius:6px"></div></div><div style="width:50px;font-size:13px;text-align:right">${tx}</div></div>`;
+const gb=(l,f)=>{const m={};l.forEach(r=>{const k=String(f(r)||'—');(m[k]=m[k]||[]).push(r)});return Object.entries(m).sort((a,b)=>b[1].length-a[1].length)};
+function extra(){$('tg').textContent=TGT+'%';
+ const pe=recs.filter(r=>r.st==='WIP'),o48=pe.filter(r=>r.age>48).length,agp=pe.filter(r=>r.ag>0).length;
+ const gd=by(recs).map(([n,l])=>{const c=l.filter(r=>r.st==='RS');return [n,pc(c.filter(r=>r.ct<=24).length,c.length)]}).filter(x=>x[1]!==null);
+ const low=gd.filter(x=>x[1]<TGT).map(x=>x[0]);
+ $('al').innerHTML=(o48||agp||low.length)?`<div style="background:var(--badb);color:var(--bad);border-radius:10px;padding:10px;margin-bottom:10px;font-weight:600">🚨 48 तासांपेक्षा जास्त प्रलंबित: ${o48} · Agony प्रलंबित: ${agp}${low.length?`<br>⚠ 24h TAT लक्ष्य ${TGT}% न गाठलेले DCC (${low.length}): ${esc(low.join(', '))}`:''}</div>`:'';
+ let h=`<div class="note">24 तास TAT % — लक्ष्य ${TGT}% (हिरवा = पूर्ण, लाल = अपूर्ण)</div>`+gd.map(([n,v])=>bar(n,v,100,v>=TGT?'var(--ok)':'var(--bad)',v+'%')).join('');
+ const days={};recs.forEach(r=>{if(!r.cd)return;const k=ds(r.cd);(days[k]=days[k]||{a:0,c:0,p:0}).a++;if(r.st==='RS')days[k].c++;else if(r.st==='WIP')days[k].p++});
+ const dk=Object.keys(days).sort().slice(-7),mx=Math.max(1,...dk.map(k=>days[k].a));
+ h+=`<h2 style="margin-top:14px">दिवसानुसार ट्रेंड (शेवटचे 7 दिवस)</h2><div class="note">हिरवा = बंद, केशरी = प्रलंबित · आकडे: एकूण (बंद/प्रलंबित)</div>`+dk.map(k=>`<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:60px;font-size:13px">${k.slice(5)}</div><div style="flex:1;display:flex;height:20px;background:var(--hd);border-radius:6px;overflow:hidden"><div style="width:${days[k].c/mx*100}%;background:var(--ok)"></div><div style="width:${days[k].p/mx*100}%;background:var(--pr)"></div></div><div style="width:100px;font-size:13px;text-align:right">${days[k].a} (${days[k].c}/${days[k].p})</div></div>`).join('');
+ $('t9').innerHTML=h;
+ const rw=(n,l)=>{const c=l.filter(r=>r.st==='RS'),p=l.filter(r=>r.st==='WIP');return [n,l.length,c.length,p.length,p.filter(r=>r.age>24).length,P(pc(c.filter(r=>r.ct<=24).length,c.length))]};
+ const HH=['एकूण','बंद','प्रलंबित','प्रलंबित >24h','24h TAT %'];
+ $('t10').innerHTML=tbl(['टेक्निशियन',...HH],gb(recs,r=>r.tech).map(([n,l])=>rw(n,l)));
+ $('t11').innerHTML=tbl(['तक्रार प्रकार',...HH],gb(recs,r=>r.cat).map(([n,l])=>rw(n,l)));
+ const sel=$('qd'),cv=sel.value;sel.innerHTML='<option value="">सर्व DCC</option>'+[...new Set(recs.map(r=>r.dcc))].sort().map(d=>`<option>${esc(d)}</option>`).join('');sel.value=cv;srch();
+ PG=by(pe);
+ $('t13').innerHTML=PG.length?tbl(['DCC','प्रलंबित >24h','Agony प्रलंबित','पाठवा'],PG.map(([n,l],i)=>[n,l.filter(r=>r.age>24).length,l.filter(r=>r.ag>0).length,{v:`<button onclick="wr(${i},0)" style="padding:4px 8px;border:0;border-radius:6px;background:#25d366;color:#000">⏰ >24h</button> <button onclick="wr(${i},1)" style="padding:4px 8px;border:0;border-radius:6px;background:#25d366;color:#000">🔥 Agony</button>`}])):'<div class="note">प्रलंबित कॉल नाहीत.</div>'}
+function wr(i,t){const [n,l]=PG[i];const x=(t?l.filter(r=>r.ag>0):l.filter(r=>r.age>24)).sort((a,b)=>b.age-a.age);if(!x.length){alert('या DCC साठी कॉल नाहीत');return}
+ sendWA(n,`${t?'🔥 Agony प्रलंबित':'⏰ 24 तासांपेक्षा जास्त प्रलंबित'} — ${n} (${x.length})\n`+x.slice(0,20).map((r,k)=>`${k+1}. ${r.t} | ${r.sub} | 📞 ${r.ph||r.rmn} | ${Math.round(r.age)}h`).join('\n')+(x.length>20?`\n...आणखी ${x.length-20}`:''))}
+function cw(m){if(m.length===10)m='91'+m;window.open('https://wa.me/'+m,'_blank')}
+function srch(){const q=$('q').value.trim().toLowerCase(),s=$('qs').value,d=$('qd').value,a=$('qa').checked;
+ const l=recs.filter(r=>(!s||r.st===s)&&(!d||r.dcc===d)&&(!a||r.ag>0)&&(!q||[r.t,r.sub,r.ph,r.rmn].join(' ').toLowerCase().includes(q)));
+ $('t12').innerHTML=`<div class="note">${l.length} कॉल${l.length>150?' (पहिले 150 दाखवले)':''}</div>`+tbl(['Ticket','DCC','ग्राहक','मोबाईल','प्रकार','स्टेटस','तास','Agony','WhatsApp'],l.slice(0,150).map(r=>{const m=String(r.ph||r.rmn||'').replace(/\D/g,'');return [r.t,r.dcc,r.sub,m?{v:`<a href="tel:${m}" style="color:var(--pr)">${m}</a>`}:'—',r.cat,{v:`<span class="pill ${r.st}">${r.st}</span>`},r.st==='WIP'&&r.age!=null?Math.round(r.age):r.ct!=null?Math.round(r.ct):'—',r.ag,m?{v:`<button onclick="cw('${m}')" style="padding:3px 8px;border:0;border-radius:6px;background:#25d366;color:#000">WA</button>`}:''] }))}
+['q','qs','qd','qa'].forEach(i=>{$(i).oninput=srch;$(i).onchange=srch});
+function setPw(){const v=$('npw').value;if(v.length<4){alert('किमान 4 अक्षरे');return}try{localStorage.setItem('admpw',v)}catch(e){}$('npw').value='';alert('पासवर्ड बदलला')}
+</script></main></body></html>
