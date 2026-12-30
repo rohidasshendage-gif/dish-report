@@ -53,7 +53,7 @@ input[type=text],input[type=password],input[type=tel],textarea{padding:8px;borde
 <div class="card"><div id="al"></div><div class="kpis" id="kp"></div>
 <div class="note" style="margin-top:10px"><span class="pill RS">RS</span> तक्रार बंद (Closed) &nbsp; <span class="pill RT">RT</span> तक्रार रद्द (Cancel) &nbsp; <span class="pill WIP">WIP</span> काम सुरू / प्रलंबित</div></div>
 <div class="tabs" id="tb"></div>
-<section class="sec card" id="s0"><h2>1. DCC नुसार रिपोर्ट (TAT)</h2><div class="note">24 तास TAT लक्ष्य: <b id="tg">90%</b> — हिरवे = लक्ष्य पूर्ण, लाल = लक्ष्य अपूर्ण. TAT % = (वेळेत बंद ÷ एकूण बंद)</div><div class="w" id="t0"></div></section>
+<section class="sec card" id="s0"><h2>1. DCC नुसार रिपोर्ट (TAT)</h2><div class="note">24 तास TAT लक्ष्य: <b id="tg">90%</b> — हिरवे = लक्ष्य पूर्ण, लाल = लक्ष्य अपूर्ण. TAT % = (वेळेत बंद ÷ एकूण बंद)</div><div class="w" id="t0"></div><div id="n80"></div></section>
 <section class="sec card" id="s1"><h2>2. तक्रारींचा तपशील</h2><div class="note">प्राप्त / बंद (RS) / प्रलंबित (WIP) / रद्द (RT) — DCC नुसार</div><div class="w" id="t1"></div></section>
 <section class="sec card" id="s2"><h2>3. Agony Customer रिपोर्ट</h2><div class="note">Agony Count &gt; 0 असलेल्या तक्रारी — DCC नुसार</div><div class="w" id="t2"></div></section>
 <section class="sec card" id="s3"><h2>4. प्रलंबित तक्रारी — DCC नुसार (24 / 48 तास)</h2><div class="w" id="t3"></div>
@@ -71,7 +71,7 @@ input[type=text],input[type=password],input[type=tel],textarea{padding:8px;borde
 <div class="uc"><b>Admin पासवर्ड बदला</b><input type="password" id="npw" placeholder="नवीन पासवर्ड"><button class="btn" onclick="setPw()">बदला</button></div></section>
 </div></div>
 <script>
-const $=id=>document.getElementById(id);let recs=[],names=[],NG=[],NEWL=[],asm={},ALL=[],PG=[],CUR=0;const TGT=90;try{asm=JSON.parse(localStorage.getItem('asmnum')||'{}')}catch(e){}
+const $=id=>document.getElementById(id);let recs=[],names=[],NG=[],NEWL=[],asm={},ALL=[],PG=[],CUR=0;const TGT=90,G=80;const need=(a,c)=>c?Math.max(0,Math.ceil((G*c-100*a)/(100-G))):0;try{asm=JSON.parse(localStorage.getItem('asmnum')||'{}')}catch(e){}
 const ds=d=>d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';
 function sendWA(d,txt){let n=String(waNum(d)).replace(/\D/g,'');if(n.length===10)n='91'+n;if(!n){alert('आधी या DCC चा ASM WhatsApp नंबर भरा');return}window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank')}
 function wa(i){const [n,l]=NG[i];sendWA(n,`🆕 नवीन कॉल — ${n}\n`+l.map((r,k)=>`${k+1}. Ticket ${r.t} | ${r.sub} | 📞 ${r.ph||r.rmn} | ${r.cat}`).join('\n'))}
@@ -113,9 +113,12 @@ function render(){recs=!me?[]:me.admin?ALL:ALL.filter(r=>me.dccs.includes(r.dcc)
  const g=by(recs);
  const s=l=>({cl:l.filter(r=>r.st==='RS'),pe:l.filter(r=>r.st==='WIP'),ca:l.filter(r=>r.st==='RT')});
  const row0=(n,l)=>{const x=s(l),a=x.cl.filter(r=>r.ct<=24).length,b=x.cl.filter(r=>r.ct<=48).length;
-  return [n,x.cl.length,a,P(pc(a,x.cl.length)),b,P(pc(b,x.cl.length)).v?{v:pc(b,x.cl.length)+'%'}:'—',x.pe.filter(r=>r.age>24).length,x.pe.filter(r=>r.age>48).length]};
- $('t0').innerHTML=tbl(['DCC','बंद','24 तासांत बंद','24h TAT % (लक्ष्य '+TGT+'%)','48 तासांत बंद','48h TAT %','प्रलंबित >24h','प्रलंबित >48h'],g.map(([n,l])=>row0(n,l)),row0('एकूण',recs));
- const row1=(n,l)=>{const x=s(l);return [n,l.length,x.cl.length,x.pe.length,x.ca.length]};
+  return [n,x.cl.length,a,P(pc(a,x.cl.length)),b,P(pc(b,x.cl.length)).v?{v:pc(b,x.cl.length)+'%'}:'—',x.pe.filter(r=>r.age>24).length,x.pe.filter(r=>r.age>48).length,x.cl.length?(need(a,x.cl.length)?{v:need(a,x.cl.length),c:'r'}:{v:'✔ पूर्ण',c:'g'}):'—']};
+ $('t0').innerHTML=tbl(['DCC','बंद','24 तासांत बंद','24h TAT % (लक्ष्य '+TGT+'%)','48 तासांत बंद','48h TAT %','प्रलंबित >24h','प्रलंबित >48h',G+'% साठी कॉल'],g.map(([n,l])=>row0(n,l)),row0('एकूण',recs));
+ $('n80').innerHTML=g.map(([n,l])=>{const c=l.filter(r=>r.st==='RS'),C=c.length,a=c.filter(r=>r.ct<=24).length,k=need(a,C);if(!C)return '';
+   const T=Math.ceil(G*C/100),h=`<h2 style="margin-top:14px">${esc(n)}</h2><div class="w">`+tbl(['तपशील','कॉल'],[['एकूण बंद',C],['24 तासांत बंद',a],['24 तासांनंतर बंद',C-a],['&nbsp;&nbsp;↳ 24 ते 48 तासांत',c.filter(r=>r.ct<=48).length-a],['&nbsp;&nbsp;↳ 48 तासांनंतर / वेळ नाही',C-c.filter(r=>r.ct<=48).length],[G+'% साठी 24 तासांत बंद हवे होते',T],['कमी पडलेले',Math.max(0,T-a)]])+'</div>';if(!k)return h+`<div class="note">✔ ${G}% पूर्ण आहे (${pc(a,C)}%)</div>`;
+   return h+`<div class="note">आता ${pc(a,C)}% आहे. ${G}% साठी आणखी <b>${k} कॉल</b> 24 तासांच्या आत बंद करावे लागतील.</div><div class="w">`+tbl(['आणखी कॉल','24 तासांत बंद','एकूण बंद','24h TAT %'],Array.from({length:k},(_,i)=>[(i+1)+' कॉल',a+i+1,C+i+1,{v:((a+i+1)/(C+i+1)*100).toFixed(1)+'%',c:i+1<k?'r':'g'}]))+'</div>'}).join('');
+const row1=(n,l)=>{const x=s(l);return [n,l.length,x.cl.length,x.pe.length,x.ca.length]};
  $('t1').innerHTML=tbl(['DCC','एकूण प्राप्त','बंद (RS)','प्रलंबित (WIP)','रद्द (RT)'],g.map(([n,l])=>row1(n,l)),row1('एकूण',recs));
  const ag=recs.filter(r=>r.ag>0),row2=(n,l)=>{const x=s(l);return [n,l.length,x.cl.length,x.pe.length,x.pe.filter(r=>r.age>24).length]};
  $('t2').innerHTML=ag.length?tbl(['DCC','एकूण Agony','बंद','प्रलंबित','प्रलंबित >24h'],by(ag).map(([n,l])=>row2(n,l)),row2('एकूण',ag)):'<div class="note">Agony तक्रारी नाहीत (सर्व Agony Count = 0).</div>';
