@@ -71,7 +71,7 @@ input[type=text],input[type=password],input[type=tel],textarea{padding:8px;borde
 <div class="uc"><b>Admin पासवर्ड बदला</b><input type="password" id="npw" placeholder="नवीन पासवर्ड"><button class="btn" onclick="setPw()">बदला</button></div></section>
 </div></div>
 <script>
-const $=id=>document.getElementById(id);let recs=[],names=[],NG=[],NEWL=[],asm={},ALL=[],PG=[],CUR=0;const TGT=90,G=80;const need=(a,c)=>c?Math.max(0,Math.ceil((G*c-100*a)/(100-G))):0;try{asm=JSON.parse(localStorage.getItem('asmnum')||'{}')}catch(e){}
+const $=id=>document.getElementById(id);let recs=[],names=[],NG=[],NEWL=[],asm={},ALL=[],PG=[],CUR=0;const TGT=90,G=80;const in24=r=>r.h24===true||r.h24===false?r.h24:r.ct!==null&&r.ct<=24;const need=(a,c)=>c?Math.max(0,Math.ceil((G*c-100*a)/(100-G))):0;try{asm=JSON.parse(localStorage.getItem('asmnum')||'{}')}catch(e){}
 const ds=d=>d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';
 function sendWA(d,txt){let n=String(waNum(d)).replace(/\D/g,'');if(n.length===10)n='91'+n;if(!n){alert('आधी या DCC चा ASM WhatsApp नंबर भरा');return}window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank')}
 function wa(i){const [n,l]=NG[i];sendWA(n,`🆕 नवीन कॉल — ${n}\n`+l.map((r,k)=>`${k+1}. Ticket ${r.t} | ${r.sub} | 📞 ${r.ph||r.rmn} | ${r.cat}`).join('\n'))}
@@ -94,7 +94,8 @@ function parse(wb,fn){const ws=wb.Sheets[wb.SheetNames[0]];const rows=XLSX.utils
   let age=null;
   if(st==='WIP'){const p=parseFloat(g(o,'Pending Clock Hrs.'));age=!isNaN(p)?p:(cd?(Date.now()-cd)/36e5:null)}
   const ct=(cd&&rd&&st==='RS')?(rd-cd)/36e5:null;
-  recs.push({t:String(t),dcc:String(g(o,'DCC')||g(o,'DCC Name')||'—').trim(),st,age,ct,ag:+g(o,'Agony Count')||0,
+  const v24=String(g(o,'24 HR TAT')).trim().toUpperCase();
+  recs.push({h24:st==='RS'&&v24?v24==='YES':null,t:String(t),dcc:String(g(o,'DCC')||g(o,'DCC Name')||'—').trim(),st,age,ct,ag:+g(o,'Agony Count')||0,
    cat:g(o,'Call Category')||g(o,'Complaint Category'),sub:g(o,'Subscriber Name'),cd:cd,tech:g(o,'Technician Name'),ph:g(o,'Call Phone'),rmn:g(o,'RMN'),ase:g(o,'ASE')});n++});
  return n}
 $('f').onchange=async e=>{recs=[];names=[];
@@ -109,14 +110,14 @@ function tbl(head,rows,tot){return `<table><tr>${head.map(h=>`<th>${h}</th>`).jo
 const P=v=>v===null?{v:'—'}:{v:v+'%',c:v>=TGT?'g':'r'};
 function render(){recs=!me?[]:me.admin?ALL:ALL.filter(r=>me.dccs.includes(r.dcc));if(!recs.length){$('out').style.display='none';return}$('out').style.display='block';
  const C=x=>recs.filter(r=>r.st===x),cl=C('RS'),pe=C('WIP'),ca=C('RT');
- $('kp').innerHTML=[['एकूण प्राप्त',recs.length],['बंद (RS)',cl.length],['प्रलंबित (WIP)',pe.length],['रद्द (RT)',ca.length],['24 तास TAT',(pc(cl.filter(r=>r.ct<=24).length,cl.length)??'—')+'%'],['Agony प्रलंबित',pe.filter(r=>r.ag>0).length]].map(([a,b])=>`<div class="k"><b>${b}</b><span>${a}</span></div>`).join('');
+ $('kp').innerHTML=[['एकूण प्राप्त',recs.length],['बंद (RS)',cl.length],['प्रलंबित (WIP)',pe.length],['रद्द (RT)',ca.length],['24 तास TAT',(pc(cl.filter(r=>in24(r)).length,cl.length)??'—')+'%'],['Agony प्रलंबित',pe.filter(r=>r.ag>0).length]].map(([a,b])=>`<div class="k"><b>${b}</b><span>${a}</span></div>`).join('');
  const g=by(recs);
  const s=l=>({cl:l.filter(r=>r.st==='RS'),pe:l.filter(r=>r.st==='WIP'),ca:l.filter(r=>r.st==='RT')});
- const row0=(n,l)=>{const x=s(l),a=x.cl.filter(r=>r.ct<=24).length,b=x.cl.filter(r=>r.ct<=48).length;
+ const row0=(n,l)=>{const x=s(l),a=x.cl.filter(r=>in24(r)).length,b=x.cl.filter(r=>r.ct<=48).length;
   return [n,x.cl.length,a,P(pc(a,x.cl.length)),b,P(pc(b,x.cl.length)).v?{v:pc(b,x.cl.length)+'%'}:'—',x.pe.filter(r=>r.age>24).length,x.pe.filter(r=>r.age>48).length,x.cl.length?(need(a,x.cl.length)?{v:need(a,x.cl.length),c:'r'}:{v:'✔ पूर्ण',c:'g'}):'—']};
  $('t0').innerHTML=tbl(['DCC','बंद','24 तासांत बंद','24h TAT % (लक्ष्य '+TGT+'%)','48 तासांत बंद','48h TAT %','प्रलंबित >24h','प्रलंबित >48h',G+'% साठी कॉल'],g.map(([n,l])=>row0(n,l)),row0('एकूण',recs));
- $('n80').innerHTML=g.map(([n,l])=>{const c=l.filter(r=>r.st==='RS'),C=c.length,a=c.filter(r=>r.ct<=24).length,k=need(a,C);if(!C)return '';
-   const T=Math.ceil(G*C/100),h=`<h2 style="margin-top:14px">${esc(n)}</h2><div class="w">`+tbl(['तपशील','कॉल'],[['एकूण बंद',C],['24 तासांत बंद',a],['24 तासांनंतर बंद',C-a],['&nbsp;&nbsp;↳ 24 ते 48 तासांत',c.filter(r=>r.ct<=48).length-a],['&nbsp;&nbsp;↳ 48 तासांनंतर / वेळ नाही',C-c.filter(r=>r.ct<=48).length],[G+'% साठी 24 तासांत बंद हवे होते',T],['कमी पडलेले',Math.max(0,T-a)]])+'</div>';if(!k)return h+`<div class="note">✔ ${G}% पूर्ण आहे (${pc(a,C)}%)</div>`;
+ $('n80').innerHTML=g.map(([n,l])=>{const c=l.filter(r=>r.st==='RS'),C=c.length,a=c.filter(r=>in24(r)).length,k=need(a,C);if(!C)return '';
+   const T=Math.ceil(G*C/100),h=`<h2 style="margin-top:14px">${esc(n)}</h2><div class="w">`+tbl(['तपशील','कॉल'],[['एकूण बंद',C],['24 तासांत बंद',a],['24 तासांनंतर बंद',C-a],['&nbsp;&nbsp;↳ 24 ते 48 तासांत',c.filter(r=>!in24(r)&&r.ct!==null&&r.ct<=48).length],['&nbsp;&nbsp;↳ 48 तासांनंतर / वेळ नाही',c.filter(r=>!in24(r)&&!(r.ct!==null&&r.ct<=48)).length],[G+'% साठी 24 तासांत बंद हवे होते',T],['कमी पडलेले',Math.max(0,T-a)]])+'</div>';if(!k)return h+`<div class="note">✔ ${G}% पूर्ण आहे (${pc(a,C)}%)</div>`;
    return h+`<div class="note">आता ${pc(a,C)}% आहे. ${G}% साठी आणखी <b>${k} कॉल</b> 24 तासांच्या आत बंद करावे लागतील.</div><div class="w">`+tbl(['आणखी कॉल','24 तासांत बंद','एकूण बंद','24h TAT %'],Array.from({length:k},(_,i)=>[(i+1)+' कॉल',a+i+1,C+i+1,{v:((a+i+1)/(C+i+1)*100).toFixed(1)+'%',c:i+1<k?'r':'g'}]))+'</div>'}).join('');
 const row1=(n,l)=>{const x=s(l);return [n,l.length,x.cl.length,x.pe.length,x.ca.length]};
  $('t1').innerHTML=tbl(['DCC','एकूण प्राप्त','बंद (RS)','प्रलंबित (WIP)','रद्द (RT)'],g.map(([n,l])=>row1(n,l)),row1('एकूण',recs));
@@ -148,7 +149,7 @@ function login(){const u=$('lu').value.trim(),p=$('lp').value;
 function logout(){me=null;ALL=[];recs=[];$('fl').innerHTML='';$('out').style.display='none';$('app').style.display='none';$('lg').style.display='block';$('hd2').style.display='none';$('lp').value=''}
 function asmRep(){const m=users.map(u=>[u.n,u.dccs.length,recs.filter(r=>u.dccs.includes(r.dcc))]);
  const un=recs.filter(r=>!users.some(u=>u.dccs.includes(r.dcc)));if(un.length&&me.admin)m.push(['(ASM नेमलेले नाही)',new Set(un.map(r=>r.dcc)).size,un]);
- const row=(n,c,l)=>{const cl=l.filter(r=>r.st==='RS'),pe=l.filter(r=>r.st==='WIP'),a=cl.filter(r=>r.ct<=24).length;return [n,c,l.length,cl.length,P(pc(a,cl.length)),pe.length,pe.filter(r=>r.age>24).length,pe.filter(r=>r.age>48).length,pe.filter(r=>r.ag>0).length]};
+ const row=(n,c,l)=>{const cl=l.filter(r=>r.st==='RS'),pe=l.filter(r=>r.st==='WIP'),a=cl.filter(r=>in24(r)).length;return [n,c,l.length,cl.length,P(pc(a,cl.length)),pe.length,pe.filter(r=>r.age>24).length,pe.filter(r=>r.age>48).length,pe.filter(r=>r.ag>0).length]};
  const vis=me.admin?m:m.filter(x=>x[0]===me.n);
  $('t7').innerHTML=vis.length?tbl(['ASM','DCC संख्या','एकूण','बंद','24h TAT %','प्रलंबित','>24h','>48h','Agony प्रलंबित'],vis.map(x=>row(x[0],x[1],x[2])),me.admin?row('एकूण',new Set(recs.map(r=>r.dcc)).size,recs):null):'<div class="note">ASM व्यवस्थापन मध्ये ASM व DCC जोडा.</div>'}
 function renderAdmin(){DC=[...new Set(ALL.map(r=>r.dcc))].sort();
@@ -175,7 +176,7 @@ const bar=(l,v,max,c,tx)=>`<div style="display:flex;align-items:center;gap:8px;m
 const gb=(l,f)=>{const m={};l.forEach(r=>{const k=String(f(r)||'—');(m[k]=m[k]||[]).push(r)});return Object.entries(m).sort((a,b)=>b[1].length-a[1].length)};
 function extra(){$('tg').textContent=TGT+'%';
  const pe=recs.filter(r=>r.st==='WIP'),o48=pe.filter(r=>r.age>48).length,agp=pe.filter(r=>r.ag>0).length;
- const gd=by(recs).map(([n,l])=>{const c=l.filter(r=>r.st==='RS');return [n,pc(c.filter(r=>r.ct<=24).length,c.length)]}).filter(x=>x[1]!==null);
+ const gd=by(recs).map(([n,l])=>{const c=l.filter(r=>r.st==='RS');return [n,pc(c.filter(r=>in24(r)).length,c.length)]}).filter(x=>x[1]!==null);
  const low=gd.filter(x=>x[1]<TGT).map(x=>x[0]);
  $('al').innerHTML=(o48||agp||low.length)?`<div style="background:var(--badb);color:var(--bad);border-radius:10px;padding:10px;margin-bottom:10px;font-weight:600">🚨 48 तासांपेक्षा जास्त प्रलंबित: ${o48} · Agony प्रलंबित: ${agp}${low.length?`<br>⚠ 24h TAT लक्ष्य ${TGT}% न गाठलेले DCC (${low.length}): ${esc(low.join(', '))}`:''}</div>`:'';
  let h=`<div class="note">24 तास TAT % — लक्ष्य ${TGT}% (हिरवा = पूर्ण, लाल = अपूर्ण)</div>`+gd.map(([n,v])=>bar(n,v,100,v>=TGT?'var(--ok)':'var(--bad)',v+'%')).join('');
@@ -183,7 +184,7 @@ function extra(){$('tg').textContent=TGT+'%';
  const dk=Object.keys(days).sort().slice(-7),mx=Math.max(1,...dk.map(k=>days[k].a));
  h+=`<h2 style="margin-top:14px">दिवसानुसार ट्रेंड (शेवटचे 7 दिवस)</h2><div class="note">हिरवा = बंद, केशरी = प्रलंबित · आकडे: एकूण (बंद/प्रलंबित)</div>`+dk.map(k=>`<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:60px;font-size:13px">${k.slice(5)}</div><div style="flex:1;display:flex;height:20px;background:var(--hd);border-radius:6px;overflow:hidden"><div style="width:${days[k].c/mx*100}%;background:var(--ok)"></div><div style="width:${days[k].p/mx*100}%;background:var(--pr)"></div></div><div style="width:100px;font-size:13px;text-align:right">${days[k].a} (${days[k].c}/${days[k].p})</div></div>`).join('');
  $('t9').innerHTML=h;
- const rw=(n,l)=>{const c=l.filter(r=>r.st==='RS'),p=l.filter(r=>r.st==='WIP');return [n,l.length,c.length,p.length,p.filter(r=>r.age>24).length,P(pc(c.filter(r=>r.ct<=24).length,c.length))]};
+ const rw=(n,l)=>{const c=l.filter(r=>r.st==='RS'),p=l.filter(r=>r.st==='WIP');return [n,l.length,c.length,p.length,p.filter(r=>r.age>24).length,P(pc(c.filter(r=>in24(r)).length,c.length))]};
  const HH=['एकूण','बंद','प्रलंबित','प्रलंबित >24h','24h TAT %'];
  $('t10').innerHTML=tbl(['टेक्निशियन',...HH],gb(recs,r=>r.tech).map(([n,l])=>rw(n,l)));
  $('t11').innerHTML=tbl(['तक्रार प्रकार',...HH],gb(recs,r=>r.cat).map(([n,l])=>rw(n,l)));
